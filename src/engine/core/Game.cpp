@@ -82,22 +82,6 @@ void Game::HandleInput()
     
     _window->HandleEvent();
     Input::Instance().Update();
-
-//    for(auto& key : Input::Instance().GetEvents())
-//    {
-//      //  std::cout<< key;
-//        if(key.State == KeyState::Pressed)
-//        {
-//            std::cout<<key.Name<<" [Pressed]\n";
-//            if(key.Name == "BUTTON_D"){
-//                Input::Instance().UnbindKey("BUTTON_A");
-//            }
-//        }
-//            
-//        if(key.State== KeyState::Released)
-//            std::cout<<key.Name<<" [Released]\n";
-//        
-//    }
 }
 
 void Game::Loop()

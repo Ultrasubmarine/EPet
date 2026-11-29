@@ -32,5 +32,22 @@ struct LevelTimer // entity contains timer for Level counting
 {
 };
 
+struct PoopCount
+{
+    int value = 0;
+    std::time_t lastUpdate = 0;
+};
+
+struct PoopChanged_OF /// one shot
+{
+};
+
+struct PoopTimer // entity contains timer for poop spawning
+{
+};
+
+struct Poop // poop object on scene
+{
+};
 
 #endif /* HM_StatesComponents_hpp */

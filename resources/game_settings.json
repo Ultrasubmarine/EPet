@@ -3,6 +3,6 @@
         "name": "my Gotchi <3",
         "screen" : { "width" : 320, "height" : 240}
     },
-    "fps": 5,
+    "fps": 60,
     "main_scene": "scene2"
 }

@@ -31,6 +31,7 @@ void Logger::Init()
         return;
     }
 
+    CreateTerminalOutput({LogType::Error, LogType::Warning, LogType::Message});
     CreateFileOutput({LogType::Error, LogType::Warning, LogType::Message}, "last_session.log", "prev_session.log");
     CreateFileOutput({LogType::Error}, "errors.log", "errors_prev_session.log");
     _initialize = true;

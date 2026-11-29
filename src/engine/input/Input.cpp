@@ -58,81 +58,13 @@ using time_point = std::chrono::steady_clock::time_point;
 #include <map>
 #include <vector>
 
-void PrintKeyInfo( SDL_KeyboardEvent *key );
-
-Input::Input()
+void Input::AddInput(InputEvent event)
 {
-    _bindingKeys = {
-        {KeyCode::A, "BUTTON_A"},
-        {KeyCode::B, "BUTTON_B"},
-        {KeyCode::D, "BUTTON_D"}
-    };
-}
-
-void Input::AddInput(KeyCode code, KeyState state)
-{
-    InputInfo info;
-    info.Code = code;
-    info.State = state;
-    info.Time = std::chrono::steady_clock::now();
- 
-    _keyBuffer.push_back(info);
+    _buffer.push_back(std::move(event));
 }
 
 void Input::Update()
 {
-    //clear all previous events
     _eventsPool.clear();
-    
-    //check simple keys
-    for(auto& i: _keyBuffer)
-    {
-        auto name = GetKeyName(i.Code);
-        if(!name.empty()){
-            _eventsPool.push_back(KeyEvent{name, i.State});
-        }
-    }
-    _keyBuffer.clear();
-}
-
-std::string Input::GetKeyName(KeyCode keyCode)
-{
-    if(auto it = _bindingKeys.find(keyCode); it != _bindingKeys.end())
-    {
-        return (*it).second;
-    }
-    return {};
-}
-
-void Input::BindKey(KeyCode keyCode, std::string keyName)
-{
-    _bindingKeys[keyCode] = keyName;
-}
-
-void Input::UnbindKey(KeyCode keyCode)
-{
-    _bindingKeys.erase(keyCode);
-}
-
-void Input::UnbindKey(std::string keyName)
-{
-    auto it = _bindingKeys.begin();
-    while(it != _bindingKeys.end())
-    {
-        if(it->second == keyName)
-        {
-            break;
-        }
-        it++;
-    }
-    
-    if(it != _bindingKeys.end())
-    {
-        _bindingKeys.erase(it);
-    }
-}
-
-void Input::UnbindAllKeys()
-{
-    _bindingKeys.clear();
+    std::swap(_eventsPool, _buffer);
 }

@@ -8,6 +8,7 @@
 #ifndef InputKeys_h
 #define InputKeys_h
 
+#include "SDL2/SDL_keyboard.h"
 #include "SDL2/SDL_keycode.h"
 
 //converted SDL_KeyCode to common KeyCode
@@ -292,6 +293,12 @@ enum KeyCode
 //    SDLK_CALL = SDL_SCANCODE_TO_KEYCODE(SDL_SCANCODE_CALL),
 //    SDLK_ENDCALL = SDL_SCANCODE_TO_KEYCODE(SDL_SCANCODE_ENDCALL)
 };
+
+/// name of key for logs: "A", "Space", "Left Shift"
+inline const char* ToString(KeyCode code)
+{
+    return SDL_GetKeyName(static_cast<SDL_Keycode>(code));
+}
 
 #endif /* InputKeys_h */
 

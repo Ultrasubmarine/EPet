@@ -8,10 +8,7 @@
 #ifndef Input_hpp
 #define Input_hpp
 
-#include <string>
 #include <vector>
-#include <chrono>
-#include <map>
 
 #include "Singleton.hpp"
 #include "InputEvents.h"
@@ -19,35 +16,18 @@
 #include "EngineSettings.h"
 
 class Input: public Singleton<Input>
-{   
+{
 private:
-    /// struct-helper containing not yet analized input
-    struct InputInfo
-    {
-        KeyCode Code;
-        KeyState State;
-        time_point Time;
-    };
-    
-    std::vector<KeyEvent> _eventsPool;
-    std::vector<InputInfo> _keyBuffer;
-    
-    std::map<KeyCode, std::string /*KeyName*/> _bindingKeys;
+    std::vector<InputEvent> _eventsPool; /// events of current frame
+    std::vector<InputEvent> _buffer; /// collected events for next frame
     
 public:
-    Input();
+    Input() = default;
     ~Input() = default;
     
     void Update();
-    void AddInput(KeyCode, KeyState);
+    void AddInput(InputEvent event);
     
-    void BindKey(KeyCode keyCode, std::string keyName);
-    
-    void UnbindKey(KeyCode keyCode);
-    void UnbindKey(std::string keyName); /// try to avoid this function and use UnbindKey(KeyCode) if it's possible. This one is slowly.
-    void UnbindAllKeys();
-    
-    const std::vector<KeyEvent>& GetEvents() const { return _eventsPool;};
-    std::string GetKeyName(KeyCode);
+    const std::vector<InputEvent>& GetEvents() const { return _eventsPool;};
 };
 #endif /* Input_hpp */

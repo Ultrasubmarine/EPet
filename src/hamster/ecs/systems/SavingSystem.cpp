@@ -51,6 +51,11 @@ void SavingSystem::SaveChangedStates()
         SetAttribute(_playerSave->GetData(), "level", level.value, level.lastUpdate);
         dirty = true;
     }
+    for(auto [ent, poop] : _registry.view<PoopCount, PoopChanged_OF>().each())
+    {
+        SetAttribute(_playerSave->GetData(), "poop", poop.value, poop.lastUpdate);
+        dirty = true;
+    }
     
     if(dirty && !_playerSave->Save()) {
         LOG_ERROR("Failed to write save file");

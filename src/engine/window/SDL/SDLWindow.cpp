@@ -65,15 +65,29 @@ void SDLWindow::HandleEvent()
                 _closeRequested = true;
                 break;
             case SDL_KEYDOWN:
-            {
-                auto keyCode = static_cast<KeyCode>(event.key.keysym.sym);
-                Input::Instance().AddInput(keyCode, KeyState::Pressed);
-                break;
-            }
             case SDL_KEYUP:
             {
-                auto key = static_cast<KeyCode>(event.key.keysym.sym);
-                Input::Instance().AddInput(key, KeyState::Released);
+                if(event.key.repeat) {
+                    break;
+                }
+                auto keyCode = static_cast<KeyCode>(event.key.keysym.sym);
+                auto state = event.type == SDL_KEYDOWN ? KeyState::Pressed : KeyState::Released;
+                Input::Instance().AddInput(KeyEvent{keyCode, state});
+                break;
+            }
+            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONUP:
+            {
+                MouseButton button;
+                switch(event.button.button)
+                {
+                    case SDL_BUTTON_LEFT:   button = MouseButton::Left; break;
+                    case SDL_BUTTON_RIGHT:  button = MouseButton::Right; break;
+                    case SDL_BUTTON_MIDDLE: button = MouseButton::Middle; break;
+                    default: continue; // other buttons are not supported
+                }
+                auto state = event.type == SDL_MOUSEBUTTONDOWN ? KeyState::Pressed : KeyState::Released;
+                Input::Instance().AddInput(MouseButtonEvent{IPoint(event.button.x, event.button.y), button, state});
                 break;
             }
         }

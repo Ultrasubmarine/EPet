@@ -76,8 +76,11 @@ std::time_t GrowingSystem::GetDuration() const
     for(auto [ent, level] :_registry.view<Level>().each())
     {
         switch( level.value){
+            // TODO: video only, revert: case 0 -> 60 * 2, no case 1
             case 0:
-                return 60 * 2; // 2 min
+                return 60 * 60 * 9;
+            case 1:
+                return 5;
             default:
                 return 60 * 60 * 9; // 9 hours
         }
