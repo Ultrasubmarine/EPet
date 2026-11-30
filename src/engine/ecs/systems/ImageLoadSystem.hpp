@@ -24,7 +24,7 @@ public:
     void Update(double dt) override;
     
 private:
-    void LoadImage(Image& image, RendererObject& obj);
+    void LoadImage(entt::entity entity, const Image& image);
     void OnImageChanged(entt::registry& registry, entt::entity entity);
     
     ResourceManager* _resourceManager = nullptr;

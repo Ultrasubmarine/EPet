@@ -102,7 +102,7 @@ std::shared_ptr<Texture> SDLFontLoader::GetTexture(std::string& text, std::share
     }
 
     SDLTexture* res = new SDLTexture{ textTex, rect};
-    auto texturePtr = std::make_shared<Texture>(text, res);
+    auto texturePtr = std::make_shared<Texture>(text, res, IPoint(rect.w, rect.h));
     return texturePtr;
 }
 

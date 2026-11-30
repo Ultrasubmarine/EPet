@@ -32,6 +32,9 @@
                    "id": "RendererObject"
                },
                {
+                   "id": "Collider"
+               },
+               {
                    "id": "Avatar"
                }
            ]
@@ -63,6 +66,8 @@
    "systems": [
        "InputSystem",
        "ImageLoadSystem",
+       "ColliderSystem",
+       "ColliderHitSystem",
        
        "TimerSystem",
        "TextUpdateSystem",

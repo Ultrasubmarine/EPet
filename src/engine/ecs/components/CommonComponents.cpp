@@ -126,6 +126,19 @@ void Animator::Save(const Animator& obj, json& data)
 }
 
 
+void RendererObject::SetTexture(entt::registry& registry, entt::entity entity, std::shared_ptr<Texture> texture)
+{
+    if(!registry.all_of<RendererObject>(entity))
+    {
+        LOG_ERROR("RendererObject not found. Texture not set");
+        return;
+    }
+    
+    registry.patch<RendererObject>(entity, [&](RendererObject& obj) {
+        obj.resource = std::move(texture);
+    });
+}
+
 RendererObject RendererObject::Load(const json& data)
 {
     RendererObject obj;

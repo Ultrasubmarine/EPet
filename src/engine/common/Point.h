@@ -42,6 +42,8 @@ struct Point {
         return *this;
     }
     
+    bool operator==(const Point& other) const = default;
+    
     friend std::ostream& operator<<(std::ostream& os, const Point& p) {
         os << "Point<T>(x=" << p.x << " y=" << p.y << ")";
         return os;

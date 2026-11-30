@@ -26,7 +26,7 @@ void TextUpdateSystem::Start()
             continue;
         }
         
-        rObj.resource = _resourceManager->GetTextTexture(text.text, text.font, text.settings);
+        RendererObject::SetTexture(_registry, entt, _resourceManager->GetTextTexture(text.text, text.font, text.settings));
     }
 }
 
@@ -95,8 +95,7 @@ void TextUpdateSystem::UpdateRenderTexture()
     //Update render object
     for(auto [entt, text, rObj] :_registry.view<Text, RendererObject, NeedUpdateText>().each())
     {
-        auto newImage = _resourceManager->GetTextTexture(text.text, text.font, text.settings);
-        rObj.resource = newImage;
+        RendererObject::SetTexture(_registry, entt, _resourceManager->GetTextTexture(text.text, text.font, text.settings));
     }
     
     _registry.clear<NeedUpdateText>();

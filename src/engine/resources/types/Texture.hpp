@@ -11,14 +11,17 @@
 #include <variant>
 #include <functional>
 
+#include "Point.h"
+
 struct SDLTexture;
 
 struct Texture
 {
     std::string name;
     std::variant<SDLTexture*> resource;
+    IPoint size; /// in pixels
     
-    Texture(const std::string& name, SDLTexture* res): name(name), resource(res) {};
+    Texture(const std::string& name, SDLTexture* res, IPoint size): name(name), resource(res), size(size) {};
     
     ~Texture()
     {

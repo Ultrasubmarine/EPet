@@ -28,7 +28,7 @@ void RenderSystem::Update(double dt)
     for(auto [entity, _, transform, rObj] : view.each())
     {
         const auto* pivot = _registry.try_get<Pivot>(entity);
-        _render->Draw(rObj.resource.get(), transform.position.x, transform.position.y, pivot ? pivot->point : Pivot::TopLeft);
+        _render->Draw(rObj.GetTexture().get(), transform.position.x, transform.position.y, pivot ? pivot->point : Pivot::TopLeft);
     }
     
     _render->Present();

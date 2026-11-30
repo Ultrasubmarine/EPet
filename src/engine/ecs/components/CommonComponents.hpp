@@ -124,7 +124,13 @@ struct AnimationSwitched_OF /// one shot
 
 struct RendererObject
 {
+private:
     std::shared_ptr<Texture> resource;
+    
+public:
+    const std::shared_ptr<Texture>& GetTexture() const { return resource; }
+    static void SetTexture(entt::registry& registry, entt::entity entity, std::shared_ptr<Texture> texture);
+    
     static RendererObject Load(const json& data);
     static void Save(const RendererObject& obj, json& data);
 };

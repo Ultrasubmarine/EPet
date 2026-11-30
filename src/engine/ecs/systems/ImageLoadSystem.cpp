@@ -48,18 +48,18 @@ void ImageLoadSystem::Update(double dt)
     
     for(auto [entt, image, rObj] :_registry.view<Image, RendererObject, UpdateImage>().each())
     {
-        LoadImage(image,rObj);
+        LoadImage(entt, image);
         _registry.remove<UpdateImage>(entt);
     }
 }
 
-void ImageLoadSystem::LoadImage(Image& image, RendererObject& obj)
+void ImageLoadSystem::LoadImage(entt::entity entity, const Image& image)
 {
     if(image.GetImageId().empty()) {
         LOG_MESSAGE("Image id is empty. Texture cleared");
-        obj.resource = nullptr;
+        RendererObject::SetTexture(_registry, entity, nullptr);
         return;
     }
     
-    obj.resource = _resourceManager->GetTexture(image.GetImageId());
+    RendererObject::SetTexture(_registry, entity, _resourceManager->GetTexture(image.GetImageId()));
 }

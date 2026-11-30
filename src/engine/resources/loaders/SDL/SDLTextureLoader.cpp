@@ -47,7 +47,7 @@ Texture* SDLTextureLoader::_LoadTexture(const std::string& name, const char *ful
     if(bmpTex)
     {
         SDLTexture* res = new SDLTexture{ bmpTex, src};
-        return new Texture{name, res};
+        return new Texture{name, res, IPoint(src.w, src.h)};
     }
     
     LOG_ERROR("Failed to create texture [" << name << "]: " << SDL_GetError());

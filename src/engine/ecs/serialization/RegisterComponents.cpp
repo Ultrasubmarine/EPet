@@ -8,6 +8,7 @@
 #include "RegisterComponents.hpp"
 
 #include "CommonComponents.hpp"
+#include "ColliderComponents.hpp"
 #include "SaveComponents.hpp"
 #include "LoadComponents.hpp"
 
@@ -33,4 +34,7 @@ void RegisterComponents()
     
     GenerateLoadingFunction<RendererObject>("RendererObject", &RendererObject::Load);
     GenerateSaveFunction<RendererObject>("RendererObject", &RendererObject::Save);
+    
+    GenerateLoadingFunction<Collider>("Collider", &Collider::Load);
+    GenerateSaveFunction<Collider>("Collider", &Collider::Save);
 }

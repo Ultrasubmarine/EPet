@@ -10,6 +10,7 @@
 #include <algorithm>
 
 #include "CommonComponents.hpp"
+#include "ColliderComponents.hpp"
 
 #include "Time.hpp"
 #include "Game.hpp"
@@ -75,6 +76,7 @@ void PoopSystem::SpawnPoop()
     _registry.emplace_or_replace<Sorting>(entity, POOP_LAYER);
     _registry.emplace<Image>(entity, "Poop");
     _registry.emplace<RendererObject>(entity);
+    _registry.emplace<Collider>(entity);
 }
 
 void PoopSystem::Start()
