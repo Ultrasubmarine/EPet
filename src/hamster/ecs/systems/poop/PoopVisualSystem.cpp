@@ -10,6 +10,7 @@
 #include "HM_StatesComponents.hpp"
 #include "CommonComponents.hpp"
 #include "ColliderComponents.hpp"
+#include "HM_SortingUtils.hpp"
 
 #include "Logger.hpp"
 
@@ -61,11 +62,13 @@ void PoopVisualSystem::SpawnPoop()
     std::uniform_int_distribution<int> x(SPAWN_MIN_X, SPAWN_MAX_X);
     std::uniform_int_distribution<int> y(SPAWN_MIN_Y, SPAWN_MAX_Y);
     
+    const IPoint position(x(_random), y(_random));
+    
     auto entity = _registry.create();
     _registry.emplace<Poop>(entity);
-    _registry.emplace<Transform>(entity, IPoint(x(_random), y(_random)));
+    _registry.emplace<Transform>(entity, position);
     _registry.emplace<Pivot>(entity, Pivot::BottomCenter);
-    _registry.emplace_or_replace<Sorting>(entity, POOP_LAYER);
+    _registry.emplace_or_replace<Sorting>(entity, LayerByY(POOP_LAYER, position.y));
     _registry.emplace<Image>(entity, "Poop");
     _registry.emplace<RendererObject>(entity);
     _registry.emplace<Collider>(entity);

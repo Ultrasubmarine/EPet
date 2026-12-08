@@ -9,6 +9,7 @@
 #define PoopClearingSystem_hpp
 
 #include "ISystem.hpp"
+#include "Point.h"
 
 class PoopClearingSystem : public ISystem
 {
@@ -18,6 +19,7 @@ public:
     
 private:
     void Clear(entt::entity poop);
+    void SpawnFX(IPoint position);
 };
 
 #endif /* PoopClearingSystem_hpp */

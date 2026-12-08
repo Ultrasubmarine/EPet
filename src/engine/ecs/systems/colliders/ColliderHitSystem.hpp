@@ -27,7 +27,7 @@ private:
     entt::entity FindTopCollider(IPoint point) const; /// entt::null - if nothing found
     bool Contains(entt::entity entity, IPoint point) const;
     
-    std::array<entt::entity, 3> _pressedTargets{entt::null, entt::null, entt::null}; /// per MouseButton
+    std::array<entt::entity, 3> _pressedTargets{entt::null, entt::null, entt::null}; /// 3 - count of MouseButton (Left, Right, Middle). Pressed target per button
 };
 
 #endif /* ColliderHitSystem_hpp */

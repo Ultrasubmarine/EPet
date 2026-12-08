@@ -12,6 +12,9 @@
 #include <iostream>
 
 #include "registry.hpp"
+#include "json.hpp"
+
+using json = nlohmann::json;
 
 //#include "json.hpp"
 //
@@ -47,6 +50,14 @@ struct TimerFinished
 {
 };
 
+
+/// destroys own entity when time is over
+struct Lifetime
+{
+    double timeLeft = 0.0; /// in seconds
+    
+    static Lifetime Load(const json& data);
+};
 
 struct UnusedTimer // Mark that timer could be deleted. 
 {

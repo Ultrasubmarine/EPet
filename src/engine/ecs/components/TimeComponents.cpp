@@ -14,6 +14,7 @@
 
 #include "Logger.hpp"
 #include "registry.hpp"
+#include "JsonUtils.hpp"
 
 /// true - if creating is succesefull
 bool CreateTimer(double duration, entt::entity* outCreatedEntity, Timer* outCreatedTimer)
@@ -40,4 +41,11 @@ bool CreateTimer(double duration, entt::entity* outCreatedEntity, Timer* outCrea
     }
     
     return true;
+}
+
+Lifetime Lifetime::Load(const json& data)
+{
+    Lifetime obj;
+    ReadValue<double>(data, "/seconds", obj.timeLeft);
+    return obj;
 }

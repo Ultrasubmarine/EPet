@@ -9,6 +9,7 @@
 
 #include "CommonComponents.hpp"
 #include "ColliderComponents.hpp"
+#include "TimeComponents.hpp"
 #include "SaveComponents.hpp"
 #include "LoadComponents.hpp"
 
@@ -37,4 +38,6 @@ void RegisterComponents()
     
     GenerateLoadingFunction<Collider>("Collider", &Collider::Load);
     GenerateSaveFunction<Collider>("Collider", &Collider::Save);
+    
+    GenerateLoadingFunction<Lifetime>("Lifetime", &Lifetime::Load);
 }

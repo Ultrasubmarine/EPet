@@ -10,11 +10,19 @@
 
 #include "HM_StatesComponents.hpp"
 #include "ColliderComponents.hpp"
+#include "CommonComponents.hpp"
+#include "TimeComponents.hpp"
+#include "HM_SortingUtils.hpp"
 
 #include "Time.hpp"
 #include "Logger.hpp"
 
 SYSTEM_CPP(PoopClearingSystem);
+
+namespace {
+    constexpr int FX_LAYER = 5;
+    constexpr double FX_LIFETIME = 0.2; /// in seconds
+}
 
 void PoopClearingSystem::Update(double dt)
 {
@@ -28,6 +36,9 @@ void PoopClearingSystem::Update(double dt)
 
 void PoopClearingSystem::Clear(entt::entity poop)
 {
+    if(auto* transform = _registry.try_get<Transform>(poop)) {
+        SpawnFX(transform->position);
+    }
     _registry.destroy(poop);
     
     for(auto [entity, count] : _registry.view<PoopCount>().each())
@@ -50,4 +61,15 @@ void PoopClearingSystem::Clear(entt::entity poop)
     }
     
     LOG_ERROR("PoopCount not found. Poop count not changed");
+}
+
+void PoopClearingSystem::SpawnFX(IPoint position)
+{
+    auto entity = _registry.create();
+    _registry.emplace<Transform>(entity, position);
+    _registry.emplace<Pivot>(entity, Pivot::BottomCenter);
+    _registry.emplace_or_replace<Sorting>(entity, LayerByY(FX_LAYER, position.y));
+    _registry.emplace<Image>(entity, "PoopFX");
+    _registry.emplace<RendererObject>(entity);
+    _registry.emplace<Lifetime>(entity, FX_LIFETIME);
 }

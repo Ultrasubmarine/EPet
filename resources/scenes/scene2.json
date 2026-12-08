@@ -76,6 +76,7 @@
        "ShellSystem",
        "PoopStateSystem",
        "PoopClearingSystem",
+       "LifetimeSystem",
        "PoopVisualSystem",
        "AvatarSystem",
        "SavingSystem",
