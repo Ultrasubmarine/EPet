@@ -1,36 +1,26 @@
 //
-//  PoopSystem.cpp
+//  PoopStateSystem.cpp
 //  EPet
 //
 //  Created by marina porkhunova on 29.11.2026.
 //
 
-#include "PoopSystem.hpp"
+#include "PoopStateSystem.hpp"
 
 #include <algorithm>
-
-#include "CommonComponents.hpp"
-#include "ColliderComponents.hpp"
 
 #include "Time.hpp"
 #include "Game.hpp"
 #include "PlayerSave.hpp"
 #include "Logger.hpp"
 
-SYSTEM_CPP(PoopSystem);
+SYSTEM_CPP(PoopStateSystem);
 
 namespace {
     constexpr std::time_t POOP_DURATION = 60 * 60 * 3; /// in seconds
-    constexpr int POOP_LAYER = 5;
-    
-    /// spawn zone on the floor, left from hamster. Bottom center of poop
-    constexpr int SPAWN_MIN_X = 20;
-    constexpr int SPAWN_MAX_X = 110;
-    constexpr int SPAWN_MIN_Y = 130;
-    constexpr int SPAWN_MAX_Y = 230;
 }
 
-bool PoopSystem::Load()
+bool PoopStateSystem::Load()
 {
     auto playerSave = Game::Instance().GetPlayerSave();
     if(!playerSave || !playerSave->GetData())
@@ -57,29 +47,10 @@ bool PoopSystem::Load()
     if(needSave) {
         _registry.emplace<PoopChanged_OF>(entity);
     }
-    
-    for(int i = 0; i < count; i++) {
-        SpawnPoop();
-    }
     return true;
 }
 
-void PoopSystem::SpawnPoop()
-{
-    std::uniform_int_distribution<int> x(SPAWN_MIN_X, SPAWN_MAX_X);
-    std::uniform_int_distribution<int> y(SPAWN_MIN_Y, SPAWN_MAX_Y);
-    
-    auto entity = _registry.create();
-    _registry.emplace<Poop>(entity);
-    _registry.emplace<Transform>(entity, IPoint(x(_random), y(_random)));
-    _registry.emplace<Pivot>(entity, Pivot::BottomCenter);
-    _registry.emplace_or_replace<Sorting>(entity, POOP_LAYER);
-    _registry.emplace<Image>(entity, "Poop");
-    _registry.emplace<RendererObject>(entity);
-    _registry.emplace<Collider>(entity);
-}
-
-void PoopSystem::Start()
+void PoopStateSystem::OnComponentsLoaded()
 {
     if(!Load()) {
         return;
@@ -88,14 +59,14 @@ void PoopSystem::Start()
     InitState();
 }
 
-void PoopSystem::Update(double dt)
+void PoopStateSystem::Update(double dt)
 {
     _registry.clear<PoopChanged_OF>();
     
     UpdateState();
 }
 
-void PoopSystem::ApplyStep(const std::time_t updateTime)
+void PoopStateSystem::ApplyStep(const std::time_t updateTime)
 {
     for(auto [entity, poop] : _registry.view<PoopCount>().each())
     {
@@ -103,12 +74,11 @@ void PoopSystem::ApplyStep(const std::time_t updateTime)
         poop.lastUpdate = updateTime;
         _registry.emplace_or_replace<PoopChanged_OF>(entity);
         
-        SpawnPoop();
-        LOG_MESSAGE("Poop spawned. Count [" << poop.value << "]");
+        LOG_MESSAGE("Poop added. Count [" << poop.value << "]");
     }
 }
 
-std::time_t PoopSystem::GetLastUpdate() const
+std::time_t PoopStateSystem::GetLastUpdate() const
 {
     for(auto [entity, poop] : _registry.view<PoopCount>().each())
     {
@@ -117,12 +87,12 @@ std::time_t PoopSystem::GetLastUpdate() const
     return 0;
 }
 
-std::time_t PoopSystem::GetDuration() const
+std::time_t PoopStateSystem::GetDuration() const
 {
     return POOP_DURATION;
 }
 
-bool PoopSystem::IsPossibleToChange() const
+bool PoopStateSystem::IsPossibleToChange() const
 {
     for(auto [entity, poop] : _registry.view<PoopCount>().each())
     {

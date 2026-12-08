@@ -1,15 +1,14 @@
 //
-//  PoopSystem.hpp
+//  PoopStateSystem.hpp
 //  EPet
 //
 //  Created by marina porkhunova on 29.11.2026.
 //
 
-#ifndef PoopSystem_hpp
-#define PoopSystem_hpp
+#ifndef PoopStateSystem_hpp
+#define PoopStateSystem_hpp
 
 #include <ctime>
-#include <random>
 
 #include "ISystem.hpp"
 #include "StateTicker.hpp"
@@ -17,23 +16,20 @@
 
 #define MAX_POOP_COUNT 3
 
-class PoopSystem: public ISystem, private StateTicker<PoopTimer> {
-    SYSTEM_BODY(PoopSystem, StateTicker<PoopTimer>(registry))
+class PoopStateSystem: public ISystem, private StateTicker<PoopTimer> {
+    SYSTEM_BODY(PoopStateSystem, StateTicker<PoopTimer>(registry))
     
 public:
-    void Start() override;
+    void OnComponentsLoaded() override;
     void Update(double dt) override;
 
 private:
     bool Load(); /// true - if success
-    void SpawnPoop();
     
     virtual void ApplyStep(std::time_t updateTime) override;
     virtual std::time_t GetLastUpdate() const override;
     virtual std::time_t GetDuration() const override;
     virtual bool IsPossibleToChange() const override;
-    
-    std::mt19937 _random{std::random_device{}()};
 };
 
-#endif /* PoopSystem_hpp */
+#endif /* PoopStateSystem_hpp */
