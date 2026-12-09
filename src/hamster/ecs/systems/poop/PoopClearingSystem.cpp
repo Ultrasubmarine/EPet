@@ -22,6 +22,7 @@ SYSTEM_CPP(PoopClearingSystem);
 namespace {
     constexpr int FX_LAYER = 5;
     constexpr double FX_LIFETIME = 0.2; /// in seconds
+    const std::string FX_IMAGE = "PoopFX/Poop_fx - 1";
 }
 
 void PoopClearingSystem::Update(double dt)
@@ -69,7 +70,7 @@ void PoopClearingSystem::SpawnFX(IPoint position)
     _registry.emplace<Transform>(entity, position);
     _registry.emplace<Pivot>(entity, Pivot::BottomCenter);
     _registry.emplace_or_replace<Sorting>(entity, LayerByY(FX_LAYER, position.y));
-    _registry.emplace<Image>(entity, "PoopFX");
+    _registry.emplace<Image>(entity, FX_IMAGE);
     _registry.emplace<RendererObject>(entity);
     _registry.emplace<Lifetime>(entity, FX_LIFETIME);
 }

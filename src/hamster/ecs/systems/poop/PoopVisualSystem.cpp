@@ -12,12 +12,18 @@
 #include "ColliderComponents.hpp"
 #include "HM_SortingUtils.hpp"
 
+#include "Game.hpp"
+#include "ResourceManager.hpp"
+#include "Animation.hpp"
+
 #include "Logger.hpp"
 
 SYSTEM_CPP(PoopVisualSystem);
 
 namespace {
     constexpr int POOP_LAYER = 5;
+    const std::string POOP_ANIMATION = "Poop_idle";
+    const std::string POOP_FIRST_FRAME = "Poop_idle/Poop - 1";
     
     /// spawn zone on the floor, left from hamster. Bottom center of poop
     constexpr int SPAWN_MIN_X = 20;
@@ -69,7 +75,17 @@ void PoopVisualSystem::SpawnPoop()
     _registry.emplace<Transform>(entity, position);
     _registry.emplace<Pivot>(entity, Pivot::BottomCenter);
     _registry.emplace_or_replace<Sorting>(entity, LayerByY(POOP_LAYER, position.y));
-    _registry.emplace<Image>(entity, "Poop");
+    _registry.emplace<Image>(entity, POOP_FIRST_FRAME);
     _registry.emplace<RendererObject>(entity);
     _registry.emplace<Collider>(entity);
+    
+    auto& animator = _registry.emplace<Animator>(entity);
+    animator.resoursesId = POOP_ANIMATION;
+    animator.animation = Game::Instance().GetResourceManager()->GetAnimation(POOP_ANIMATION);
+    if(animator.animation)
+    {
+        // random start: poops are not in sync
+        std::uniform_real_distribution<double> startTime(0.0, animator.animation->_duration);
+        animator.timer = startTime(_random);
+    }
 }
