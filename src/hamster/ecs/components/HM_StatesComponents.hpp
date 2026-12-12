@@ -24,10 +24,6 @@ struct LevelChanged_OF /// one shot
 {
 };
 
-struct Empty_Level_OF // player doesnt have level in save data
-{
-};
-
 struct LevelTimer // entity contains timer for Level counting
 {
 };

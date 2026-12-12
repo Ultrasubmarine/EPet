@@ -24,7 +24,7 @@ public:
     void Update(double dt) override;
 
 private:
-    bool Load(); /// true - if success
+    void PreparePoopCount(); /// create PoopCount for new player or clamp loaded
     
     virtual void ApplyStep(std::time_t updateTime) override;
     virtual std::time_t GetLastUpdate() const override;

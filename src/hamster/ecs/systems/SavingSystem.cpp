@@ -15,17 +15,29 @@
 
 SYSTEM_CPP(SavingSystem);
 
-void SavingSystem::Start()
+namespace {
+    constexpr const char* LEVEL_KEY = "level";
+    constexpr const char* POOP_KEY = "poop";
+}
+
+void SavingSystem::OnSystemsLoaded()
 {
     _playerSave = Game::Instance().GetPlayerSave();
     if(!_playerSave || !_playerSave->GetData())
     {
         // TODO think about errors. maybe optimize it. some how
-        LOG_ERROR("Save data is null");
+        LOG_ERROR("Save data is null. States not loaded");
         return;
     }
     
-    // because other system in init could update their states
+    // only data components: systems below in the list are not subscribed yet
+    LoadLevel();
+    LoadPoop();
+}
+
+void SavingSystem::Start()
+{
+    // states could be created or changed in OnComponentsLoaded()
     SaveChangedStates();
 }
 
@@ -34,6 +46,42 @@ void SavingSystem::Update(double dt)
     SaveChangedStates();
 }
 
+void SavingSystem::DeInit()
+{
+    SaveAllStates();
+}
+
+// LEVEL
+void SavingSystem::LoadLevel()
+{
+    int value = 0;
+    std::time_t lastUpdate = 0;
+    if(GetAttribute(_playerSave->GetData(), LEVEL_KEY, value, lastUpdate)) {
+        _registry.emplace<Level>(_registry.create(), value, lastUpdate);
+    }
+}
+
+void SavingSystem::SaveLevel(const Level& level)
+{
+    SetAttribute(_playerSave->GetData(), LEVEL_KEY, level.value, level.lastUpdate);
+}
+
+// POOP
+void SavingSystem::LoadPoop()
+{
+    int value = 0;
+    std::time_t lastUpdate = 0;
+    if(GetAttribute(_playerSave->GetData(), POOP_KEY, value, lastUpdate)) {
+        _registry.emplace<PoopCount>(_registry.create(), value, lastUpdate);
+    }
+}
+
+void SavingSystem::SavePoop(const PoopCount& poop)
+{
+    SetAttribute(_playerSave->GetData(), POOP_KEY, poop.value, poop.lastUpdate);
+}
+
+// SAVE
 void SavingSystem::SaveChangedStates()
 {
     if(!_playerSave || !_playerSave->GetData()) {
@@ -43,17 +91,12 @@ void SavingSystem::SaveChangedStates()
     bool dirty = false;
     for(auto [ent, level] : _registry.view<Level, LevelChanged_OF>().each())
     {
-        SetAttribute(_playerSave->GetData(), "level", level.value, level.lastUpdate);
-        dirty = true;
-    }
-    for(auto [ent, level] : _registry.view<Level, Empty_Level_OF>().each())
-    {
-        SetAttribute(_playerSave->GetData(), "level", level.value, level.lastUpdate);
+        SaveLevel(level);
         dirty = true;
     }
     for(auto [ent, poop] : _registry.view<PoopCount, PoopChanged_OF>().each())
     {
-        SetAttribute(_playerSave->GetData(), "poop", poop.value, poop.lastUpdate);
+        SavePoop(poop);
         dirty = true;
     }
     
@@ -62,6 +105,23 @@ void SavingSystem::SaveChangedStates()
     }
 }
 
-
-
-
+void SavingSystem::SaveAllStates()
+{
+    if(!_playerSave || !_playerSave->GetData()) {
+        return;
+    }
+    
+    for(auto [ent, level] : _registry.view<Level>().each()) {
+        SaveLevel(level);
+    }
+    for(auto [ent, poop] : _registry.view<PoopCount>().each()) {
+        SavePoop(poop);
+    }
+    
+    if(!_playerSave->Save())
+    {
+        LOG_ERROR("Failed to write save file. States not saved on exit");
+        return;
+    }
+    LOG_MESSAGE("States saved on exit");
+}

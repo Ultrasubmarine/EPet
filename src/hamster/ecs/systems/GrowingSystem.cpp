@@ -10,45 +10,27 @@
 #include "HM_StatesComponents.hpp"
 
 #include "Time.hpp"
-#include "Game.hpp"
-#include "PlayerSave.hpp"
 #include "Logger.hpp"
 
 SYSTEM_CPP(GrowingSystem);
 
-bool GrowingSystem::Load()
+void GrowingSystem::OnComponentsLoaded()
 {
-    // need to move it?
-    auto playerSave = Game::Instance().GetPlayerSave();
-    if(!playerSave || !playerSave->GetData())
-    {
-        // TODO think about errors. maybe optimize it. some how
-        LOG_ERROR("Save data is null. Hamster level not loaded");
-        return false;
-    }
-
-    int lastAge = 0;
-    std::time_t lastUpdate = Time::Instance().GetClockTime();
-    auto levelEntity = _registry.create();
-    
-    if(!GetAttribute(playerSave->GetData(), "level", lastAge, lastUpdate))
-    {
-        // NEW PLAYER. DOESN'T HAVE A "Level" IN DATA
-        _registry.emplace<Empty_Level_OF>(levelEntity);
-    }
-    
-    _registry.emplace<Level>(levelEntity, lastAge, lastUpdate);
-    return true;
+    PrepareLevel();
+    InitState();
 }
 
-
-void GrowingSystem::Start()
+void GrowingSystem::PrepareLevel()
 {
-    if(!Load()) {
+    if(!_registry.view<Level>().empty()) {
         return;
     }
-
-    InitState();
+    
+    // new player
+    auto entity = _registry.create();
+    _registry.emplace<Level>(entity, 0, Time::Instance().GetClockTime());
+    _registry.emplace<LevelChanged_OF>(entity);
+    LOG_MESSAGE("Level not found. New level created");
 }
 
 void GrowingSystem::ApplyStep(const std::time_t updateTime)
@@ -107,7 +89,6 @@ void GrowingSystem::Update(double dt){
 void GrowingSystem::DeleteOneFrameComponent()
 {
     _registry.clear<LevelChanged_OF>();
-    _registry.clear<Empty_Level_OF>();
 }
 
 

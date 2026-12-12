@@ -20,13 +20,13 @@ class GrowingSystem: public ISystem, private StateTicker<LevelTimer> {
     SYSTEM_BODY(GrowingSystem, StateTicker<LevelTimer>(registry))
     
 public:
-    void Start() override;
+    void OnComponentsLoaded() override;
     void DeInit() override {};
     void Update(double dt) override;
 
 private:
     
-    bool Load(); // true if success 
+    void PrepareLevel(); /// create Level for new player
     
     virtual void ApplyStep(std::time_t updateTime) override;
     virtual std::time_t GetLastUpdate() const override;

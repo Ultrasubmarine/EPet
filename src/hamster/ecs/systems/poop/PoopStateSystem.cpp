@@ -10,8 +10,6 @@
 #include <algorithm>
 
 #include "Time.hpp"
-#include "Game.hpp"
-#include "PlayerSave.hpp"
 #include "Logger.hpp"
 
 SYSTEM_CPP(PoopStateSystem);
@@ -20,43 +18,30 @@ namespace {
     constexpr std::time_t POOP_DURATION = 60 * 60 * 3; /// in seconds
 }
 
-bool PoopStateSystem::Load()
-{
-    auto playerSave = Game::Instance().GetPlayerSave();
-    if(!playerSave || !playerSave->GetData())
-    {
-        LOG_ERROR("Save data is null. Poop not loaded");
-        return false;
-    }
-    
-    int count = 0;
-    std::time_t lastUpdate = Time::Instance().GetClockTime();
-    auto entity = _registry.create();
-    
-    const bool found = GetAttribute(playerSave->GetData(), "poop", count, lastUpdate);
-    
-    bool needSave = !found; // new player: save initial state
-    if(const int clamped = std::clamp(count, 0, MAX_POOP_COUNT); clamped != count)
-    {
-        LOG_WARNING("Poop count [" << count << "] out of range. Use [" << clamped << "]");
-        count = clamped;
-        needSave = true;
-    }
-    
-    _registry.emplace<PoopCount>(entity, count, lastUpdate);
-    if(needSave) {
-        _registry.emplace<PoopChanged_OF>(entity);
-    }
-    return true;
-}
-
 void PoopStateSystem::OnComponentsLoaded()
 {
-    if(!Load()) {
+    PreparePoopCount();
+    InitState();
+}
+
+void PoopStateSystem::PreparePoopCount()
+{
+    for(auto [entity, count] : _registry.view<PoopCount>().each())
+    {
+        if(const int clamped = std::clamp(count.value, 0, MAX_POOP_COUNT); clamped != count.value)
+        {
+            LOG_WARNING("Poop count [" << count.value << "] out of range. Use [" << clamped << "]");
+            count.value = clamped;
+            _registry.emplace_or_replace<PoopChanged_OF>(entity);
+        }
         return;
     }
     
-    InitState();
+    // new player
+    auto entity = _registry.create();
+    _registry.emplace<PoopCount>(entity, 0, Time::Instance().GetClockTime());
+    _registry.emplace<PoopChanged_OF>(entity);
+    LOG_MESSAGE("Poop count not found. New count created");
 }
 
 void PoopStateSystem::Update(double dt)
