@@ -75,6 +75,7 @@
        "GrowingSystem",
        "ShellSystem",
        "PoopStateSystem",
+       "PoopDebugSystem",
        "PoopClearingSystem",
        "LifetimeSystem",
        "PoopVisualSystem",
